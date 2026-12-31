@@ -5,7 +5,7 @@
         <div
             class="stock_card_reports_page"
             style="overflow: scroll;height: 100%;"
-            t-ref="page"
+            t-out="this.html"
         />
     </t>
   <t t-name="report_buttons">

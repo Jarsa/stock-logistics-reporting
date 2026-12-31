@@ -1,25 +1,19 @@
-import {Component, onMounted, onWillStart, useRef} from "@odoo/owl";
+import {Component, markup, onWillStart, useProps} from "@odoo/owl";
 import {download} from "@web/core/network/download";
 import {registry} from "@web/core/registry";
+import {standardActionServiceProps} from "@web/webclient/actions/action_plugin";
 import {useService} from "@web/core/utils/hooks";
 
 export class report_backend extends Component {
     static template = "report_stock_card_html";
-    static props = ["*"];
-
-    start() {
-        this.pageRef.el.innerHTML = this.lines.html;
-    }
+    props = useProps({...standardActionServiceProps});
 
     setup() {
-        this.pageRef = useRef("page");
         onWillStart(async () => {
             this.lines = await this.orm.call("report.stock.card.report", "get_html", [
                 this.context,
             ]);
-        });
-        onMounted(() => {
-            this.start();
+            this.html = markup(this.lines.html);
         });
 
         this.orm = useService("orm");
