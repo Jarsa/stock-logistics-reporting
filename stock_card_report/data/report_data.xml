@@ -5,7 +5,7 @@
         <field name="tag">stock_card_report_backend</field>
         <field
             name="context"
-            eval="{'url': 'stock/stock_card_report/output_format?active_id=:active_id', 'model': 'report.stock.card.report'}"
+            eval="{'url': '/stock/stock_card_report/output_format?active_id=:active_id', 'model': 'report.stock.card.report'}"
         />
     </record>
 

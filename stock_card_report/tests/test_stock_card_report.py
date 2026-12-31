@@ -305,3 +305,49 @@ class TestStockCardReport(common.TransactionCase):
         wizard.button_export_html()
         wizard.button_export_pdf()
         wizard.button_export_xlsx()
+
+
+@tagged("post_install", "-at_install")
+class TestStockCardReportView(common.HttpCase):
+    def test_view_in_browser(self):
+        """The button View opens the report in the web client"""
+        product = self.env["product.product"].create(
+            {"name": "Product on screen", "is_storable": True}
+        )
+        wizard = self.env["stock.card.report.wizard"].create(
+            {
+                "product_ids": [(6, 0, product.ids)],
+                "location_id": self.env.ref("stock.stock_location_stock").id,
+            }
+        )
+        action = self.env.ref("stock_card_report.action_report_stock_card_report_html")
+        action.context = wizard.button_export_html()["context"]
+        self.browser_js(
+            f"/odoo/action-{action.id}",
+            """
+            const page = document.querySelector(".o_stock_card_reports_page");
+            if (!page?.textContent.includes("Product on screen")) {
+                throw new Error("The report is empty");
+            }
+            // Print and Export download a file, not a page of the web client
+            const types = [];
+            const send = XMLHttpRequest.prototype.send;
+            XMLHttpRequest.prototype.send = function () {
+                this.addEventListener("load", () => {
+                    types.push(this.getResponseHeader("Content-Type"));
+                    if (types.length === 2) {
+                        if (types.some((type) => type.includes("text/html"))) {
+                            console.error("Not a file: " + types);
+                        } else {
+                            console.log("test successful");
+                        }
+                    }
+                });
+                return send.apply(this, arguments);
+            };
+            document.querySelector(".o_stock_card_reports_print").click();
+            document.querySelector(".o_stock_card_reports_export").click();
+            """,
+            ready="!!document.querySelector('.stock_card_reports_page')",
+            login="admin",
+        )
